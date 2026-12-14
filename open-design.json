@@ -1,0 +1,163 @@
+{
+  "$schema": "https://open-design.ai/schemas/plugin.v1.json",
+  "specVersion": "1.0.0",
+  "name": "impeccable-design-workflow",
+  "title": "Impeccable Design Craft Workflow",
+  "title_i18n": {
+    "en": "Impeccable Design Craft Workflow",
+    "zh-CN": "Impeccable 设计工艺工作流"
+  },
+  "version": "0.1.0",
+  "description": "Bring Impeccable's design-craft workflow into OpenDesign: route a brief to the right playbook (shape, init, critique, audit, polish, and refinement commands), build or redesign the surface to a production craft floor, then verify the rendered result and report a heuristic critique score. Uses the Impeccable engine when installed and degrades to the bundled command catalog and craft rubric when it is not.",
+  "description_i18n": {
+    "en": "Bring Impeccable's design-craft workflow into OpenDesign: route a brief to the right playbook (shape, init, critique, audit, polish, and refinement commands), build or redesign the surface to a production craft floor, then verify the rendered result and report a heuristic critique score. Uses the Impeccable engine when installed and degrades to the bundled command catalog and craft rubric when it is not.",
+    "zh-CN": "将 Impeccable 的设计工艺工作流引入 OpenDesign：把需求路由到合适的操作手册（shape、init、critique、audit、polish 及各类精修命令），按生产级工艺标准构建或重设计界面，再查看实际渲染效果并给出启发式评审得分。已安装 Impeccable 引擎时直接调用其命令，未安装时降级使用内置命令目录与工艺基准。"
+  },
+  "license": "Apache-2.0",
+  "author": {
+    "name": "Rodasac",
+    "url": "https://github.com/Rodasac"
+  },
+  "homepage": "https://github.com/Rodasac/impeccable-design-workflow",
+  "plugin": {
+    "repo": "https://github.com/Rodasac/impeccable-design-workflow"
+  },
+  "tags": [
+    "community",
+    "impeccable",
+    "design",
+    "frontend",
+    "critique",
+    "audit",
+    "polish",
+    "typography",
+    "layout",
+    "accessibility",
+    "workflow"
+  ],
+  "compat": {
+    "agentSkills": [
+      { "path": "./SKILL.md" }
+    ]
+  },
+  "od": {
+    "kind": "scenario",
+    "taskKind": "new-generation",
+    "mode": "prototype",
+    "platform": "web",
+    "scenario": "design",
+    "engineRequirements": {
+      "od": ">=0.4.0"
+    },
+    "useCase": {
+      "query": {
+        "en": "Apply Impeccable design craft to {{target}}. Pick the right command (preferred: {{command}}) and surface mode (preferred: {{mode}}, where `auto` means infer it from the surface), honor pinned direction and constraints ({{constraints}}), follow the project's PRODUCT.md and DESIGN.md, then verify the rendered result and report the critique score and remaining fixes.",
+        "zh-CN": "使用 Impeccable 设计工艺处理 {{target}}。选择合适的命令（首选：{{command}}）与界面模式（首选：{{mode}}，auto 表示从界面推断），遵循既定方向与约束（{{constraints}}），参照项目的 PRODUCT.md 与 DESIGN.md，完成后查看实际渲染效果并报告评审得分与遗留问题。"
+      }
+    },
+    "context": {
+      "assets": ["./assets/impeccable-commands.md"],
+      "atoms": [
+        "discovery-question-form",
+        "todo-write",
+        "file-read",
+        "file-write",
+        "file-edit",
+        "critique-theater"
+      ]
+    },
+    "pipeline": {
+      "stages": [
+        { "id": "discovery", "atoms": ["discovery-question-form", "file-read"] },
+        { "id": "plan", "atoms": ["todo-write"] },
+        { "id": "build", "atoms": ["file-write", "file-edit"] },
+        {
+          "id": "critique",
+          "atoms": ["critique-theater"],
+          "repeat": true,
+          "until": "critique.score>=4 || iterations>=3"
+        },
+        { "id": "polish", "atoms": ["file-edit"] }
+      ]
+    },
+    "genui": {
+      "surfaces": [
+        {
+          "id": "design-brief",
+          "kind": "form",
+          "persist": "conversation",
+          "trigger": { "stageId": "discovery", "atom": "discovery-question-form" },
+          "schema": {
+            "type": "object",
+            "required": ["target"],
+            "properties": {
+              "target": { "type": "string" },
+              "command": { "type": "string" },
+              "mode": {
+                "type": "string",
+                "enum": ["auto", "persuade", "operate", "read", "experience"]
+              },
+              "constraints": { "type": "string" }
+            }
+          }
+        }
+      ]
+    },
+    "inputs": [
+      {
+        "name": "target",
+        "label": "Target surface or path",
+        "type": "string",
+        "required": true,
+        "placeholder": "e.g. src/app/page.tsx, /pricing, or the iOS onboarding screen"
+      },
+      {
+        "name": "command",
+        "label": "Impeccable command",
+        "type": "select",
+        "default": "auto",
+        "options": [
+          "auto",
+          "shape",
+          "init",
+          "document",
+          "extract",
+          "critique",
+          "audit",
+          "polish",
+          "bolder",
+          "quieter",
+          "distill",
+          "harden",
+          "onboard",
+          "animate",
+          "colorize",
+          "typeset",
+          "layout",
+          "delight",
+          "overdrive",
+          "clarify",
+          "adapt",
+          "optimize",
+          "live",
+          "generate"
+        ]
+      },
+      {
+        "name": "mode",
+        "label": "Surface mode",
+        "type": "select",
+        "default": "auto",
+        "options": ["auto", "persuade", "operate", "read", "experience"]
+      },
+      {
+        "name": "constraints",
+        "label": "Pinned direction and constraints",
+        "type": "text",
+        "required": false,
+        "placeholder": "Brand, palette, typography, copy, references, or deadlines that must be honored"
+      }
+    ],
+    "capabilities": ["prompt:inject", "fs:read", "fs:write", "bash", "network"]
+  }
+}
